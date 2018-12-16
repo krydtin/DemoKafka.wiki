@@ -1,0 +1,106 @@
+== How to change the replicas of topic __consumer_offsets 
+(1) create increase-replication-factor.json
+
+  {"version":1,
+   "partitions":[
+     {"topic":"__consumer_offsets", "partition":0,  "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":1,  "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":2,  "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":3,  "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":4,  "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":5,  "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":6,  "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":7,  "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":8,  "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":9,  "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":10, "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":11, "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":12, "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":13, "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":14, "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":15, "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":16, "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":17, "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":18, "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":19, "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":20, "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":21, "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":22, "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":23, "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":24, "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":25, "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":26, "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":27, "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":28, "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":29, "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":30, "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":31, "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":32, "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":33, "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":34, "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":35, "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":36, "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":37, "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":38, "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":39, "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":40, "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":41, "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":42, "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":43, "replicas":[0, 2, 1]},
+     {"topic":"__consumer_offsets", "partition":44, "replicas":[1, 0, 2]},
+     {"topic":"__consumer_offsets", "partition":45, "replicas":[2, 0, 1]},
+     {"topic":"__consumer_offsets", "partition":46, "replicas":[0, 1, 2]},
+     {"topic":"__consumer_offsets", "partition":47, "replicas":[1, 2, 0]},
+     {"topic":"__consumer_offsets", "partition":48, "replicas":[2, 1, 0]},
+     {"topic":"__consumer_offsets", "partition":49, "replicas":[0, 2, 1]}
+   ]
+  }
+
+(2) Run kafka-reassign-partitions.sh
+  ./kafka-reassign-partitions.sh --zookeeper localhost:2181 --reassignment-json-file increase-replication-factor.json --execute
+
+(3) Verify
+  ./kafka-reassign-partitions.sh --zookeeper localhost:2181 --reassignment-json-file inc-replication-factor.json --verify
+and
+  ./kafka-topics.sh --zookeeper localhost:2181 --describe --topic __consumer_offsets
+
+== Increase or decrease the number of nodes in a Kafka cluster
+(1) Create file topics-to-move.json
+  {
+    "topics": [
+      {
+        "topic": "__consumer_offsets"
+      }
+    ],
+    "version": 1
+  }
+(2) Generate json with
+  ./kafka-reassign-partitions.sh --zookeeper localhost:2181 --topics-to-move-json-file topics-to-move.json --broker-list "0,1,2" --generate
+
+example result
+  Current partition replica assignment
+  {
+    "version":1,
+    "partitions":[
+      {"topic":"__consumer_offsets","partition":0,"replicas":[0,1]},
+      {"topic":"__consumer_offsets","partition":1,"replicas":[1,0]},
+      {"topic":"__consumer_offsets","partition":2,"replicas":[0,1]},
+      {"topic":"__consumer_offsets","partition":3,"replicas":[1,0]},
+      {"topic":"__consumer_offsets","partition":4,"replicas":[0,1]},
+      {"topic":"__consumer_offsets","partition":5,"replicas":[1,0]}
+    ]
+  }
+  Proposed partition reassignment configuration
+  {
+    "version":1,
+    "partitions":[
+      {"topic":"__consumer_offsets","partition":0,"replicas":[0,1,2]},
+      {"topic":"__consumer_offsets","partition":1,"replicas":[1,0,2]},
+      {"topic":"__consumer_offsets","partition":2,"replicas":[0,2,1]},
+      {"topic":"__consumer_offsets","partition":3,"replicas":[2,1,0]},
+      {"topic":"__consumer_offsets","partition":4,"replicas":[2,0,1]},
+      {"topic":"__consumer_offsets","partition":5,"replicas":[1,2,0]}
+    ]
+  }
+
+(3) Copy json and Follow How to change the replicas of topic __consumer_offsets
